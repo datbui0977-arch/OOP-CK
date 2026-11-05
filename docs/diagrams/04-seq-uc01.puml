@@ -1,4 +1,4 @@
-@startuml seq-uc01
+@startuml 04-seq-uc01
 title UC-01 Chạy một phiên mô phỏng (TV1) - vòng lặp sự kiện rời rạc
 actor "Người dùng" as U
 participant ":SimulationController" as C

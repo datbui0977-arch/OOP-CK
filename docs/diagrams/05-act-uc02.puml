@@ -1,4 +1,4 @@
-@startuml act-uc02
+@startuml 05-act-uc02
 title UC-02 Kiểm chứng mô phỏng với Erlang C (TV1)
 start
 :Chuyên viên chọn "Kiểm chứng";

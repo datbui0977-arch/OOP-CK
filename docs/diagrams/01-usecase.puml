@@ -1,0 +1,51 @@
+@startuml 01-usecase
+left to right direction
+skinparam packageStyle rectangle
+title Sơ đồ ca sử dụng - Mô phỏng hàng đợi CSKH ngân hàng (M/M/c)
+
+actor "Chuyên viên phân tích\nvận hành" as Analyst
+actor "Quản lý phòng\ngiao dịch" as Manager
+
+rectangle "BankQueueSimulation" {
+  package "Phân hệ TV1 - Mô phỏng & phân tích" {
+    usecase "UC-01 Chạy một phiên\nmô phỏng sự kiện rời rạc" as UC01
+    usecase "UC-02 Kiểm chứng với\nErlang C (R phiên)" as UC02
+    usecase "UC-03 Tìm số quầy\ntối thiểu c_min" as UC03
+    usecase "UC-04 Khảo sát độ nhạy\ntheo λ" as UC04
+  }
+  package "Phân hệ TV2 - Điều phối & dữ liệu" {
+    usecase "UC-05 Nạp & kiểm tra\nkịch bản" as UC05
+    usecase "UC-06 Điều phối phiên\nlàm việc theo vai trò" as UC06
+    usecase "UC-07 Giám sát nhật ký,\nSLA, quá tải" as UC07
+    usecase "UC-08 Xuất báo cáo CSV" as UC08
+  }
+}
+
+Analyst --> UC06
+Manager --> UC06
+Analyst --> UC05
+Manager --> UC05
+Analyst --> UC01
+Manager --> UC01
+Analyst --> UC02
+Analyst --> UC03
+Manager --> UC03
+Analyst --> UC04
+Analyst --> UC07
+Manager --> UC07
+Analyst --> UC08
+Manager --> UC08
+
+UC01 ..> UC05 : <<include>>
+UC02 ..> UC05 : <<include>>
+UC03 ..> UC05 : <<include>>
+UC04 ..> UC05 : <<include>>
+UC07 ..> UC01 : <<include>>
+UC08 ..> UC01 : <<include>>
+
+note right of UC02
+  BR-08: Quản lý không được
+  chạy UC-02, UC-04 và
+  không sửa λ, μ, c, T
+end note
+@enduml

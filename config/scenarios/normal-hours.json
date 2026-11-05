@@ -1,0 +1,19 @@
+{
+  "name": "Gio thuong",
+  "arrivalRate": 1.0,
+  "serviceRate": 0.25,
+  "counterCount": 5,
+  "durationMinutes": 480,
+  "targetMaxWaitMinutes": 2.0,
+  "replications": 30,
+  "baseSeed": 2026,
+  "segments": [
+    { "code": "REGULAR", "displayName": "Phổ thông", "proportion": 0.70, "slaMaxWaitMinutes": 10 },
+    { "code": "VIP", "displayName": "VIP", "proportion": 0.20, "slaMaxWaitMinutes": 5 },
+    { "code": "SME", "displayName": "Doanh nghiệp nhỏ và vừa", "proportion": 0.10, "slaMaxWaitMinutes": 8 }
+  ],
+  "counterTypes": [
+    { "code": "TELLER", "displayName": "Giao dịch viên", "codePrefix": "GDV", "count": 4, "warnThreshold": 0.85 },
+    { "code": "SUPPORT", "displayName": "Quầy hỗ trợ", "codePrefix": "HT", "count": 1, "warnThreshold": 0.60 }
+  ]
+}
