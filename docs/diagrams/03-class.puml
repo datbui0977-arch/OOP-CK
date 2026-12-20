@@ -13,7 +13,7 @@ interface ISimulationRunner <<Chung>> {
   +RunSingle(s): SimulationMetrics
   +RunValidation(s): ValidationReport
   +FindMinimumCounters(s): StaffingRecommendation
-  +RunSensitivity(s, λs): List<SensitivityPoint>
+  +RunSensitivity(s, λmin, λmax, Δλ): List<SensitivityPoint>
 }
 interface ISimulationObserver <<Chung>> {
   +OnSimulationStarted(s, seed)
