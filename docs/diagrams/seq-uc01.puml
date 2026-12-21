@@ -1,0 +1,47 @@
+@startuml seq-uc01
+title UC-01 Chạy một phiên mô phỏng (TV1) - vòng lặp sự kiện rời rạc
+actor "Người dùng" as U
+participant ":SimulationController" as C
+participant ":SimulationRunner" as R
+participant ":ErlangCCalculator" as E
+participant ":SimulationEngine" as S
+participant ":FutureEventList" as F
+participant "e:DiscreteEvent" as EV
+collections "observers" as O
+
+U -> C : RunSimulation()
+C -> C : _role.EnsureCanPerform(UC01)
+C -> R : RunSingle(scenario)
+R -> E : EnsureStable(λ, μ, c)
+alt ρ >= 1
+  E --> C : InvalidQueueingParameterException (BR-01)
+end
+R -> S : Run(scenario, seed, notify = true)
+S -> S : Initialize(): tạo quầy (ICounterFactory),\nArrivalGenerator, Random(seed)
+S -> O : OnSimulationStarted()
+S -> F : Schedule(Arrival đầu tiên), Schedule(End tại T)
+loop chưa hết giờ và còn sự kiện
+  S -> F : TryPopNext()
+  F --> S : e (sớm nhất; cùng t: Rời > Đến > Hết giờ)
+  S -> S : timeStats.Accumulate(e.Time, queue, busy)
+  S -> S : clock.AdvanceTo(e.Time)
+  S -> EV : Dispatch(this)
+  alt e là ArrivalEvent
+    EV -> S : HandleArrival(e)
+    S -> S : cấp phiếu; còn quầy trống ? StartService : xếp hàng
+    S -> F : Schedule(Arrival kế tiếp)
+  else e là DepartureEvent
+    EV -> S : HandleDeparture(e)
+    S -> S : counter.CompleteService(); TryStartNextFromQueue()
+  else e là EndOfSimulationEvent
+    EV -> S : HandleEndOfSimulation(e)
+    S -> S : counter.CloseAt(T) cho mọi quầy (BR-04)
+  end
+  S -> O : OnEventProcessed(e, queue, busy)
+end
+S -> S : BuildMetrics()
+S -> O : OnSimulationCompleted(metrics)
+S --> R : metrics
+R --> C : metrics
+C --> U : bảng chỉ số W̄q, L̄q, W̄, L̄, ρ̄
+@enduml
