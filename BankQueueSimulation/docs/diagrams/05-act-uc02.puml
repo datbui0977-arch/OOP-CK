@@ -1,0 +1,25 @@
+@startuml 05-act-uc02
+title UC-02 Kiểm chứng mô phỏng với Erlang C (TV1)
+start
+:Chuyên viên chọn "Kiểm chứng";
+if (Vai trò được phép UC-02?) then (không)
+  :UnauthorizedRoleActionException (BR-08);
+  stop
+endif
+if (ρ = λ/(cμ) < 1 ?) then (không)
+  :InvalidQueueingParameterException (BR-01);
+  stop
+endif
+:Tính W_q, L_q, W, L, ρ lý thuyết\n(ErlangCCalculator);
+:i = 0;
+repeat
+  :engine.Run(scenario, baseSeed + i, notify = false);
+  :Lưu W̄q, L̄q, W̄, L̄, ρ̄ của phiên i;
+  :i = i + 1;
+repeat while (i < R ?) is (đúng)
+:Lấy trung bình R phiên;
+:Nửa độ rộng KTC 95% của W̄q = t(0.975; R-1)·s/√R;
+:Sai số tương đối ε = |mô phỏng - lý thuyết| / lý thuyết\ncho 5 chỉ số;
+:Trả về ValidationReport, in bảng so sánh;
+stop
+@enduml

@@ -1,0 +1,25 @@
+# Build
+bin/
+obj/
+dist/
+TestResults/
+*.user
+*.suo
+# IDE
+.vs/
+.vscode/
+.idea/
+# Sinh ra khi chạy
+output/
+# LaTeX
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+.DS_Store

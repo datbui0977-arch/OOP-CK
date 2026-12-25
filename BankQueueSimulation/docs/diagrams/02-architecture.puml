@@ -1,0 +1,77 @@
+@startuml 02-architecture
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam componentStyle rectangle
+skinparam defaultFontName SansSerif
+top to bottom direction
+
+component "Program.cs\n(Composition Root)" as Root #EFEFEF
+
+package "Presentation" as Pres #FFF8E7 {
+  component "Giao diện theo vai trò\n(Operations Analyst / Branch Manager)" as UI
+}
+
+package "Application" as App #EEF5FC {
+  package "Coordination" as Coord #FDECE4 {
+    component "Điều phối phiên & Kiểm tra kịch bản\n(UC-05..08, BR-05, BR-08)" as Ctrl
+    component "Factory & Observer\n(BR-06, BR-07)" as FactObs
+  }
+
+  package "Contracts" as Contracts #FFFFFF {
+    rectangle "ISimulationRunner\n<size:10>(Sim cài đặt • Coord gọi)</size>" as IRunner <<interface>>
+    rectangle "ICustomerFactory\nICounterFactory\n<size:10>(Coord cài đặt • Sim gọi)</size>" as IFactory <<interface>>
+    rectangle "ISimulationObserver\n<size:10>(Coord cài đặt • Sim chỉ đọc)</size>" as IObs <<interface>>
+    rectangle "IDistribution\n<size:10>(nội bộ Sim)</size>" as IDist <<interface>>
+    rectangle "IConfigRepository\nIReportExporter\n<size:10>(Pers cài đặt • Coord gọi)</size>" as IPersist <<interface>>
+  }
+
+  package "Simulation" as Sim #DCEBF9 {
+    component "Lõi DES & Giải tích Erlang-C\n(UC-01..04, BR-01..04)" as Engine
+    component "Phân phối xác suất" as DistImpl
+  }
+}
+
+package "Persistence" as Pers #F3EEF9 {
+  component "Đọc JSON & Xuất báo cáo\n(Đường dẫn tương đối)" as IO
+}
+
+package "Domain (0 phụ thuộc ra ngoài)" as Dom #EBF7EE {
+  component "Thực thể lõi\n(Khách, Quầy, Hàng đợi, Sự kiện, Vai trò)" as Entities
+  component "Gói dữ liệu vào/ra\n(ScenarioConfig, Metrics, Báo cáo...)" as Models
+  component "Ngoại lệ miền nghiệp vụ" as Exceptions
+}
+
+' Khởi tạo và tiêm phụ thuộc tại Composition Root
+Root --> UI : khởi chạy
+Root --> App : khởi tạo & truyền phụ thuộc
+Root --> IO : khởi tạo & truyền phụ thuộc
+
+' Tương tác từ Presentation hướng vào Application và Domain
+UI --> Ctrl : gọi chức năng
+UI --> Dom : đọc dữ liệu hiển thị & bắt lỗi
+
+' Phụ thuộc giữa hai mô-đun nghiệp vụ thông qua Contracts
+' ..|> : cài đặt interface    ..> : gọi qua interface
+Engine ..|> IRunner : cài đặt
+Ctrl ..> IRunner : gọi
+FactObs ..|> IFactory : cài đặt
+Engine ..> IFactory : gọi
+FactObs ..|> IObs : cài đặt
+Engine ..> IObs : thông báo
+DistImpl ..|> IDist : cài đặt
+Engine ..> IDist : gọi
+Ctrl ..> IPersist : gọi
+
+' Đảo ngược phụ thuộc (DIP) tại ranh giới tầng lưu trữ
+IO ..|> IPersist : cài đặt (DIP)
+IO --> Models : chuyển đổi dữ liệu
+
+' Phụ thuộc từ Application hướng vào Domain
+App --> Dom : sử dụng thực thể,\ndữ liệu, ngoại lệ
+
+legend bottom left
+  Nét liền: phụ thuộc/khởi tạo. Nét đứt mũi tam giác: cài đặt interface. Nét đứt mũi nhọn: gọi qua interface.
+  Ký hiệu quan hệ lớp chuẩn UML được trình bày tại sơ đồ lớp.
+endlegend
+
+@enduml
