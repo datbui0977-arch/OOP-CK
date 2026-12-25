@@ -133,7 +133,4 @@ bộ điều khiển (dùng `FakeSimulationRunner`), 3 observer, đọc JSON, gh
 Tài liệu đi kèm: `docs/01-spec.md` (đặc tả UC, BR) và `docs/02-architecture.md` (kiến trúc, interface, luồng dữ liệu). Xem trong VS Code bằng extension *PlantUML*
 (jebbs.plantuml), đặt `plantuml.render` = `PlantUMLServer`, rồi Alt+D.
 
-## 10. Phân công & Git
 
-Nhánh `main` (bản nộp) ← `develop` ← `feature/tv1-*`, `feature/tv2-*`. 24 commit: 12 của TV1, 12 của TV2,
-mỗi commit build được và chạy test xanh. Chi tiết từng commit nằm trong tài liệu hướng dẫn commit của nhóm.
